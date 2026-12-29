@@ -200,6 +200,7 @@ export interface WeeklyContentPlanItem {
   publicadoUrl?: string;
   resultado?: {
     registradoEm?: number;
+    origem?: "cliente"; // quem informou o número
     alcance?: number;
     visualizacoes?: number;
     curtidas?: number;
@@ -1084,13 +1085,15 @@ export function buildOrganicEngine(plan: Partial<CacaPlan>, radar?: any): CacaPl
   const hasRadar = !!radar?.hits?.length || !!radar?.ideas?.length;
   const hasPlan = !!plan.plano7Dias?.length;
   const scoreBreakdown = [
-    { nome: "Oferta", valor: hasOffer ? 15 : 4, max: 15, detalhe: hasOffer ? "Oferta identificada no perfil/contexto." : "Oferta ainda precisa ficar obvia." },
-    { nome: "Prova", valor: hasProof ? 15 : 5, max: 15, detalhe: hasProof ? "Existe sinal de autoridade ou base social." : "Falta prova social, numero ou bastidor real." },
-    { nome: "CTA", valor: hasCta ? 15 : 3, max: 15, detalhe: hasCta ? "Ha caminho de conversa/conversao." : "CTA ainda esta fraco ou invisivel." },
-    { nome: "Radar", valor: hasRadar ? 10 : 2, max: 10, detalhe: hasRadar ? "Mercado ja trouxe sinais externos." : "Radar precisa ser rodado/refinado." },
-    { nome: "Execucao", valor: hasPlan ? 10 : 3, max: 10, detalhe: hasPlan ? "Plano semanal existe." : "Ainda falta rotina semanal." },
+    { nome: "Oferta", valor: hasOffer ? 15 : 0, max: 15, detalhe: hasOffer ? "Oferta identificada no perfil/contexto." : "Oferta ainda precisa ficar obvia." },
+    { nome: "Prova", valor: hasProof ? 15 : 0, max: 15, detalhe: hasProof ? "Existe sinal de autoridade ou base social." : "Falta prova social, numero ou bastidor real." },
+    { nome: "CTA", valor: hasCta ? 15 : 0, max: 15, detalhe: hasCta ? "Ha caminho de conversa/conversao." : "CTA ainda esta fraco ou invisivel." },
+    { nome: "Radar", valor: hasRadar ? 10 : 0, max: 10, detalhe: hasRadar ? "Mercado ja trouxe sinais externos." : "Radar precisa ser rodado/refinado." },
+    { nome: "Execucao", valor: hasPlan ? 10 : 0, max: 10, detalhe: hasPlan ? "Plano semanal existe." : "Ainda falta rotina semanal." },
   ];
-  const score = Math.min(100, 35 + scoreBreakdown.reduce((s, item) => s + item.valor, 0));
+  // A nota é só a soma dos itens atendidos sobre o total possível, sem pontos de partida.
+  const totalMax = scoreBreakdown.reduce((s, item) => s + item.max, 0);
+  const score = Math.round((scoreBreakdown.reduce((s, item) => s + item.valor, 0) / totalMax) * 100);
   const rawTerms = [
     plan.produto,
     plan.nicho,
@@ -1187,20 +1190,7 @@ function buildPlanner(plan: Partial<CacaPlan>): CacaPlan["acompanhamento"] {
       {
         label: "Diagnostico Semana 0",
         resumo: plan.sumarioExecutivo || "Foto inicial do posicionamento, canais e oportunidades.",
-        scores: [
-          { nome: "Clareza de posicionamento", valor: 62 },
-          { nome: "Consistencia por canal", valor: 38 },
-          { nome: "Base de autoridade", valor: 44 },
-        ],
-      },
-      {
-        label: "Check-in Semana 2",
-        resumo: "Sera preenchido quando houver execucao, posts publicados e primeiros sinais de campanha.",
-        scores: [
-          { nome: "Clareza de posicionamento", valor: 0 },
-          { nome: "Consistencia por canal", valor: 0 },
-          { nome: "Base de autoridade", valor: 0 },
-        ],
+        scores: [],
       },
     ],
     semanas: timeline.map((week, i) => ({
@@ -1361,6 +1351,41 @@ function buildLegacyConclusion(plan: Partial<CacaPlan>, radar?: any): string {
   return `A leitura aponta que ${profile} nao precisa de mais posts soltos; precisa de um ciclo simples: diagnostico, Radar, Estudio, aprovacao, publicacao e aprendizado. Os agentes aceleram pesquisa e primeira versao, mas o resultado vem do criterio humano: escolher o que combina, editar o que parece generico e medir o que realmente move conversa, lead ou venda.${radarLine}`;
 }
 
+function definedOnly<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Partial<T>;
+}
+
+/** O cliente informou algo de fato? Zero conta (é uma medição); campo vazio não conta. */
+function hasReportedResult(resultado?: Record<string, unknown> | null): boolean {
+  return Object.entries(resultado ?? {}).some(
+    ([key, value]) => key !== "registradoEm" && key !== "origem" && value !== undefined && value !== null && value !== ""
+  );
+}
+
+const INVENTED_SCORE_NAMES = new Set(["Clareza de posicionamento", "Consistencia por canal", "Base de autoridade"]);
+
+/**
+ * Planos salvos até jul/2026 guardam notas que não vinham de medição (62, 38 e 44 fixos, ou fórmula sobre
+ * o progresso), um check-in futuro zerado e "resultados" salvos sem nenhum número. Tira isso na leitura,
+ * sem mexer no que o cliente registrou.
+ */
+export function withoutInventedNumbers<T extends Partial<CacaPlan>>(plan: T, radar?: any): T {
+  const next: T = { ...plan };
+  if (next.motorOrganico) next.motorOrganico = buildOrganicEngine(next, radar);
+  if (next.plano7Dias?.some(i => i?.resultado && !hasReportedResult(i.resultado))) {
+    next.plano7Dias = next.plano7Dias.map(i => (hasReportedResult(i?.resultado) ? i : { ...i, resultado: undefined }));
+  }
+  if (Array.isArray(next.acompanhamento?.snapshots)) {
+    next.acompanhamento = {
+      ...next.acompanhamento!,
+      snapshots: next.acompanhamento!.snapshots
+        .filter(s => !(s?.label === "Check-in Semana 2" && /^Sera preenchido/.test(s?.resumo ?? "")))
+        .map(s => ({ ...s, scores: (s?.scores ?? []).filter(score => !INVENTED_SCORE_NAMES.has(score?.nome)) })),
+    };
+  }
+  return next;
+}
+
 export function enhancePlanV2(plan: CacaPlan, redes: Record<string, string> = {}, radar?: any): CacaPlan {
   const next: CacaPlan = { ...plan, redes: { ...(plan.redes ?? {}), ...redes } };
   next.analiseTopPosts = buildTopPostAnalyses(next);
@@ -1390,7 +1415,7 @@ export function enhancePlanV2(plan: CacaPlan, redes: Record<string, string> = {}
     radarImpacto: radar?.marketSummary ? `Radar: ${truncate(radar.marketSummary, 360)}` : "Aguardando Radar de Mercado para fortalecer o parecer com sinais vivos.",
   };
   next.acompanhamento = next.acompanhamento ?? buildPlanner(next);
-  return next;
+  return withoutInventedNumbers(next, radar);
 }
 
 function applyContextGuard(plan: CacaPlan, produto: string, redes: Record<string, string> = {}, site?: SiteSnapshot | null, profile?: SocialProfile | null): CacaPlan {
@@ -2150,7 +2175,7 @@ export async function getPlan(orgId: number) {
     await db.update(orgProfile).set({ planoJson: enhanced as any }).where(eq(orgProfile.organizationId, orgId));
     return enhanced as unknown as CacaPlan;
   }
-  return plan as unknown as CacaPlan | null;
+  return withoutInventedNumbers(plan as CacaPlan, row.radarJson);
 }
 
 export async function updateAcompanhamento(orgId: number, acompanhamentoPatch: any, feedback?: string) {
@@ -2190,19 +2215,12 @@ export async function updateAcompanhamento(orgId: number, acompanhamentoPatch: a
   const shouldSnapshot = !!feedback?.trim() || next.progresso !== current.progresso || done !== current.conteudos?.feitos;
   if (shouldSnapshot) {
     const label = `Check-in ${new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`;
-    const clarity = Math.min(100, 45 + Math.round(next.progresso * 0.35));
-    const consistency = Math.min(100, 35 + Math.round((done / Math.max(1, total)) * 55));
-    const authority = Math.min(100, 40 + Math.round(done * 3.5));
     const snapshot = {
       label,
       resumo: feedback?.trim()
         ? truncate(feedback.trim(), 260)
         : `${done} de ${total} acoes marcadas como feitas no planner.`,
-      scores: [
-        { nome: "Clareza de posicionamento", valor: clarity },
-        { nome: "Consistencia por canal", valor: consistency },
-        { nome: "Base de autoridade", valor: authority },
-      ],
+      scores: [{ nome: `Acoes feitas: ${next.conteudos.feitos} de ${total}`, valor: next.progresso }],
     };
     const snapshots = Array.isArray(next.snapshots) ? next.snapshots : [];
     next.snapshots = [...snapshots, snapshot].slice(-6);
@@ -2224,16 +2242,19 @@ export async function updateSevenDayPlanItem(orgId: number, index: number, patch
   if (index < 0 || index >= items.length) throw new Error("Item do plano nao encontrado");
 
   const current = items[index];
-  const cleanResult = patch.resultado
+  // A tela manda "undefined" nos campos que não foram editados. Eles não podem apagar o que já estava salvo.
+  const newResult = definedOnly(patch.resultado ?? {});
+  const cleanResult = hasReportedResult(newResult)
     ? {
         ...(current.resultado ?? {}),
-        ...patch.resultado,
+        ...newResult,
         registradoEm: Date.now(),
+        origem: "cliente" as const,
       }
     : current.resultado;
   items[index] = {
     ...current,
-    ...patch,
+    ...definedOnly(patch),
     resultado: cleanResult,
   };
 

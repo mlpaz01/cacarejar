@@ -1,12 +1,13 @@
 /**
  * Motor: disparo (via provider), coleta de métricas, redistribuição (Thompson Sampling),
  * relevância de fatores e agregação para o Dashboard de Ovos de Ouro.
- * Nesta fase usa o MockProvider — quando a conta real do canal existir, troca o provider.
+ * Só trabalha com canal que tenha integração real. Sem ela, não publica, não coleta e não elege
+ * vencedor: um número só existe se veio de um canal ou foi informado pelo cliente.
  */
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { experiments, variants, creatives, metricsTimeseries, organizations } from "../../drizzle/schema";
-import { getProvider } from "../channels";
+import { getProvider, hasLiveChannel, isCountableRef } from "../channels";
 import * as notif from "./notifications";
 
 // ─── Helpers de amostragem (Thompson Sampling) ───────────────────────────────
@@ -46,7 +47,8 @@ export async function dispatchExperiment(expId: number) {
   const exp = (await db.select().from(experiments).where(eq(experiments.id, expId)).limit(1))[0];
   if (!exp || exp.status !== "aprovado") return;
 
-  const provider = getProvider("mock"); // MVP: mock até a conta real do canal existir
+  const provider = getProvider(exp.channel);
+  if (!provider) return; // sem canal real, o pacote segue aprovado para publicação manual
   const acc = { organizationId: exp.organizationId };
   const budget = exp.budgetDailyCents || 3000;
 
@@ -64,6 +66,7 @@ export async function dispatchExperiment(expId: number) {
 }
 
 export async function dispatchApproved() {
+  if (!hasLiveChannel()) return;
   const db = await getDb();
   if (!db) return;
   const aps = await db.select().from(experiments).where(eq(experiments.status, "aprovado"));
@@ -76,12 +79,13 @@ export async function collectForExperiment(expId: number, days = 7) {
   if (!db) return;
   const exp = (await db.select().from(experiments).where(eq(experiments.id, expId)).limit(1))[0];
   if (!exp) return;
-  const provider = getProvider("mock");
+  const provider = getProvider(exp.channel);
+  if (!provider) return;
   const acc = { organizationId: exp.organizationId };
   const range = lastDays(days);
   const vs = await db.select().from(variants).where(eq(variants.experimentId, expId));
   for (const v of vs) {
-    if (!v.externalRef) continue;
+    if (!v.externalRef || !isCountableRef(v.externalRef)) continue;
     const rows = await provider.fetchMetrics(acc, v.externalRef, range);
     for (const r of rows) {
       const ex = await db.select().from(metricsTimeseries)
@@ -97,6 +101,7 @@ export async function collectForExperiment(expId: number, days = 7) {
 }
 
 export async function collectAllLive(days = 7) {
+  if (!hasLiveChannel()) return;
   const db = await getDb();
   if (!db) return;
   const live = await db.select().from(experiments).where(eq(experiments.status, "no_ar"));
@@ -107,7 +112,8 @@ export async function collectAllLive(days = 7) {
 async function aggByVariant(expId: number) {
   const db = await getDb();
   if (!db) return [];
-  const vs = await db.select().from(variants).where(eq(variants.experimentId, expId));
+  const vs = (await db.select().from(variants).where(eq(variants.experimentId, expId)))
+    .filter(v => isCountableRef(v.externalRef));
   const vids = vs.map(v => v.id);
   if (!vids.length) return [];
   const rows = await db
@@ -137,7 +143,7 @@ export async function reallocate(expId: number) {
   const db = await getDb();
   if (!db) return;
   const vs = (await db.select().from(variants).where(eq(variants.experimentId, expId)))
-    .filter(v => v.status === "em_teste" || v.status === "ovo_de_ouro");
+    .filter(v => isCountableRef(v.externalRef) && (v.status === "em_teste" || v.status === "ovo_de_ouro"));
   if (vs.length === 0) return;
 
   const agg = await aggByVariant(expId);
@@ -216,13 +222,14 @@ export async function reallocate(expId: number) {
       await notif.notify({
         organizationId: exp.organizationId, userId: exp.userId, type: "ovo_de_ouro",
         title: "Encontramos um ovo de ouro! 🥚",
-        body: "Identificamos a campanha vencedora e já estamos concentrando seu investimento nela.",
+        body: "Uma peça está claramente à frente das outras. Veja os números e decida se vale concentrar a verba nela.",
       }).catch(() => {});
     }
   }
 }
 
 export async function reallocateAll() {
+  if (!hasLiveChannel()) return;
   const db = await getDb();
   if (!db) return;
   const live = await db.select().from(experiments).where(eq(experiments.status, "no_ar"));
@@ -281,6 +288,7 @@ export async function dashboard(orgId: number) {
 
   let totals = { impressions: 0, clicks: 0, leads: 0, conversions: 0, spendCents: 0, revenueCents: 0 };
   const allVariants: any[] = [];
+  const liveExperiments = new Set<number>();
   for (const e of expIds) {
     const agg = await aggByVariant(e);
     const aggMap = new Map(agg.map(a => [a.variantId, a]));
@@ -288,7 +296,9 @@ export async function dashboard(orgId: number) {
       totals.impressions += a.impressions; totals.clicks += a.clicks; totals.leads += a.leads;
       totals.conversions += a.conversions; totals.spendCents += a.spendCents; totals.revenueCents += a.revenueCents;
     }
-    const vs = await db.select().from(variants).where(eq(variants.experimentId, e));
+    const vs = (await db.select().from(variants).where(eq(variants.experimentId, e)))
+      .filter(v => isCountableRef(v.externalRef));
+    if (vs.length) liveExperiments.add(e);
     const cids = vs.map(v => v.creativeId!).filter(Boolean);
     const cras = cids.length ? await db.select().from(creatives).where(inArray(creatives.id, cids)) : [];
     const craMap = new Map(cras.map(c => [c.id, c]));
@@ -316,7 +326,7 @@ export async function dashboard(orgId: number) {
   return {
     kpis: {
       spend, leads: totals.leads, conversions: totals.conversions, revenue, roas, cpl,
-      goldenEggs, activeExperiments: exps.filter(e => e.status === "no_ar").length,
+      goldenEggs, activeExperiments: exps.filter(e => e.status === "no_ar" && liveExperiments.has(e.id)).length,
     },
     funnel: { impressions: totals.impressions, clicks: totals.clicks, leads: totals.leads, conversions: totals.conversions },
     variants: allVariants.slice(0, 8),

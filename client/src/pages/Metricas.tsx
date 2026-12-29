@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/AppLayout";
+import { OriginNote, campaignMetricsOriginText, resultOriginText } from "@/components/ResultOrigin";
 import { JourneyNextAction } from "@/components/JourneyNextAction";
 import { ChannelBadge } from "@/components/ui/ChannelBadge";
 import { trpc } from "@/lib/trpc";
@@ -111,8 +112,11 @@ export default function Metricas() {
     number | undefined
   >();
 
-  const from = subDays(new Date(), period).toISOString();
-  const to = new Date().toISOString();
+  // Fixo por periodo: recalcular a cada render trocava a consulta e a tela nunca saia do carregamento.
+  const { from, to } = useMemo(() => {
+    const now = new Date();
+    return { from: subDays(now, period).toISOString(), to: now.toISOString() };
+  }, [period]);
 
   const { data: allMetrics, isLoading } = trpc.metrics.all.useQuery({
     from,
@@ -441,6 +445,11 @@ export default function Metricas() {
         </div>
       </div>
 
+      <OriginNote
+        className="mb-3"
+        text={isLoading ? "" : campaignMetricsOriginText(allMetrics)}
+      />
+
       {/* KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <MetricCard
@@ -630,7 +639,8 @@ export default function Metricas() {
               {formatCurrency(organicTotals.receita)}
             </p>
             <p className="text-xs text-[#61708a] mt-1">
-              Use esse sinal para decidir se o post merece campanha assistida.
+              Soma do que voce informou nos posts medidos. Use para decidir se o
+              post merece campanha assistida.
             </p>
           </div>
         </div>
@@ -665,6 +675,10 @@ export default function Metricas() {
                       <span>leads {item.resultado?.leads ?? 0}</span>
                       <span>vendas {item.resultado?.vendas ?? 0}</span>
                     </div>
+                    <OriginNote
+                      className="mt-1"
+                      text={resultOriginText(item.resultado)}
+                    />
                   </div>
                 ))
               ) : (

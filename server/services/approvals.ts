@@ -1,7 +1,8 @@
 /**
  * Aprovação & Governança.
  * Fluxo: criativos → experimento (aguardando_cliente) → cliente seleciona e aprova
- * → em_revisao → revisores (semi-auto) → aprovado/reprovado → aviso (plataforma+email).
+ * → em_revisao → conferência de termos (semi-auto) → aprovado/reprovado → aviso (plataforma+email).
+ * Aprovar libera o pacote para publicação manual. Não cria anúncio nem métrica.
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "../db";
@@ -142,8 +143,8 @@ export async function clientApprove(params: { orgId: number; userId: number; exp
 
   await notif.notify({
     organizationId: params.orgId, userId: params.userId, type: "aprovacao_recebida",
-    title: "Recebemos suas campanhas! 🐓",
-    body: "Em até algumas horas avisamos aqui e por email quando elas forem revisadas e estiverem no ar.",
+    title: "Recebemos seu pacote! 🐓",
+    body: "Vamos conferir os termos sensíveis e avisar quando ele estiver liberado para você publicar.",
     email: false, // aviso interno, sem spam
   });
 
@@ -152,7 +153,10 @@ export async function clientApprove(params: { orgId: number; userId: number; exp
   return { approvalId };
 }
 
-/** Roda os 3 revisores (semi-auto). Regras de conformidade são determinísticas. */
+/**
+ * Confere a copy contra a política de termos (regra determinística).
+ * Os revisores de marca e de performance só voltam quando houver checagem de verdade por trás deles.
+ */
 export async function runReview(approvalId: number) {
   const db = await getDb();
   if (!db) return;
@@ -186,8 +190,6 @@ export async function runReview(approvalId: number) {
       if (confVerdict === "fail") break;
     }
     await db.insert(reviewChecks).values({ approvalId, reviewer: "conformidade", verdict: confVerdict, notes: confNote, byAgentModel: "rule-based" });
-    await db.insert(reviewChecks).values({ approvalId, reviewer: "marca", verdict: "pass", notes: "Consistente com a marca.", byAgentModel: "rule-based" });
-    await db.insert(reviewChecks).values({ approvalId, reviewer: "performance", verdict: vs.length >= 1 ? "pass" : "fail", notes: `${vs.length} variantes.`, byAgentModel: "rule-based" });
   }
 
   // decisão
@@ -215,16 +217,6 @@ export async function approve(approvalId: number, by: string) {
     title: "Seu pacote foi aprovado!",
     body: "Tudo certo na revisao. Agora siga para Publicacao para copiar, baixar e registrar o que sair nos canais.",
   });
-
-  // Motor: publica (mock), coleta métricas e faz a 1ª redistribuição
-  try {
-    const engine = await import("./engine");
-    await engine.dispatchExperiment(ap.itemId);
-    await engine.collectForExperiment(ap.itemId, 7);
-    await engine.reallocate(ap.itemId);
-  } catch (e) {
-    console.error("[engine] erro no disparo inline:", e);
-  }
 }
 
 export async function reject(approvalId: number, reason: string, by: string) {

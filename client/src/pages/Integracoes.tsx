@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/AppLayout";
+import { OriginNote, resultOriginText } from "@/components/ResultOrigin";
 import { JourneyNextAction } from "@/components/JourneyNextAction";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { trpc } from "@/lib/trpc";
@@ -801,6 +802,10 @@ export default function Integracoes() {
                   }
                   placeholder="Observacoes: comentarios, DMs, percepcao do post..."
                   className="mt-2 w-full min-h-[58px] resize-none rounded-xl border border-[#e6ebf3] bg-white px-3 py-2 text-xs font-semibold text-[#071b44] outline-none focus:border-[#ff3217]"
+                />
+                <OriginNote
+                  className="mt-1"
+                  text={resultOriginText(item.resultado)}
                 />
               </article>
             ))}

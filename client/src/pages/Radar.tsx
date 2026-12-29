@@ -1202,7 +1202,9 @@ export default function Radar() {
                             {brand.brand}
                           </p>
                           <span className="text-[9px] font-black text-white bg-[#071b44] rounded-full px-2 py-0.5">
-                            {brand.fitScore ?? "-"}/100
+                            {brand.evidenceLevel === "hipotese"
+                              ? "hipotese"
+                              : `${brand.fitScore ?? "-"}/100`}
                           </span>
                         </div>
                         <p
@@ -1288,7 +1290,9 @@ export default function Radar() {
                         </p>
                       </div>
                       <span className="rounded-full bg-[#071b44] text-white px-2.5 py-1 text-[10px] font-black flex-shrink-0">
-                        {brand.fitScore}/100
+                        {brand.evidenceLevel === "hipotese"
+                          ? "hipotese"
+                          : `${brand.fitScore}/100`}
                       </span>
                     </div>
                     <div

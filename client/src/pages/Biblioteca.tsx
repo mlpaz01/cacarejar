@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/AppLayout";
+import { OriginNote, resultOriginText } from "@/components/ResultOrigin";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ChannelBadge } from "@/components/ui/ChannelBadge";
 import { trpc } from "@/lib/trpc";
@@ -178,6 +179,7 @@ export default function Biblioteca() {
                     {item.resultado?.cliques ?? 0} cliques -{" "}
                     {item.resultado?.leads ?? 0} leads
                   </p>
+                  <OriginNote text={resultOriginText(item.resultado)} />
                   {item.creativeId ? (
                     <button
                       type="button"

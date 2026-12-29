@@ -12,7 +12,8 @@
     "test": "vitest run",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "db:seed": "tsx server/seed.ts",
-    "db:seed:sprint1": "tsx server/seed-sprint1.ts"
+    "db:seed:sprint1": "tsx server/seed-sprint1.ts",
+    "db:limpar-simulados": "tsx server/scripts/limpar-simulados.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.693.0",

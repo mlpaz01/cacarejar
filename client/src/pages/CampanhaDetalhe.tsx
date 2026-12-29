@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/AppLayout";
+import { OriginNote, campaignMetricsOriginText } from "@/components/ResultOrigin";
 import { ChannelBadge } from "@/components/ui/ChannelBadge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { trpc } from "@/lib/trpc";
@@ -247,6 +248,10 @@ export default function CampanhaDetalhe() {
           <Metric label="ROI" value={`${roi.toFixed(1)}%`} icon={BarChart3} />
           <Metric label="CTR" value={`${ctr.toFixed(2)}%`} icon={RefreshCcw} />
           <Metric label="CPL" value={brl(cpl)} icon={DollarSign} />
+          <OriginNote
+            className="col-span-2"
+            text={metrics.isLoading ? "" : campaignMetricsOriginText(metrics.data)}
+          />
         </div>
       </section>
 

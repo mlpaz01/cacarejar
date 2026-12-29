@@ -4,7 +4,7 @@ import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { createHeartbeatJob, updateHeartbeatJob } from "./_core/heartbeat";
+import { updateHeartbeatJob } from "./_core/heartbeat";
 import { sdk } from "./_core/sdk";
 import bcrypt from "bcryptjs";
 import {
@@ -64,6 +64,7 @@ import * as studioService from "./services/studio";
 import * as approvalsService from "./services/approvals";
 import * as notifService from "./services/notifications";
 import * as engine from "./services/engine";
+import { hasLiveChannel } from "./channels";
 import * as diagnosisService from "./services/diagnosis";
 import * as adSpyService from "./services/adSpy";
 import * as googleIntelService from "./services/googleIntel";
@@ -197,29 +198,8 @@ const campaignsRouter = router({
       const campaign = await requireOrgCampaign(orgId, input.campaignId);
       if (!campaign) throw new Error("Campanha não encontrada");
 
-      const { runScheduledDispatch } = await import("./_core/index");
-
-      if (campaign.scheduleCronTaskUid) {
-        await updateHeartbeatJob(campaign.scheduleCronTaskUid, { cron: input.cron, enable: true });
-      } else {
-        const job = await createHeartbeatJob(
-          {
-            name: `dispatch-campaign-${input.campaignId}`,
-            cron: input.cron,
-            path: "/api/scheduled/dispatch",
-            description: `Disparo automático: ${campaign.name}`,
-          },
-          runScheduledDispatch
-        );
-        const db = await getDb();
-        if (db) {
-          await db
-            .update(campaigns)
-            .set({ scheduleCronTaskUid: job.taskUid })
-            .where(eq(campaigns.id, input.campaignId));
-        }
-      }
-      return { success: true };
+      // Nenhum canal publica sozinho ainda. Agendar aqui só criaria um "enviado" falso.
+      throw new Error("A publicação automática ainda não está disponível. Publique pela etapa Publicação e registre o link.");
     }),
 
   pauseDispatch: protectedProcedure
@@ -1765,10 +1745,11 @@ const ovosRouter = router({
     if (!orgId) return null;
     return engine.dashboard(orgId);
   }),
-  // dev/demo: força coletar métricas + redistribuir agora (sem esperar o cron)
+  // Coleta e recalcula agora, sem esperar o cron. Sem canal real conectado, não há o que atualizar.
   refresh: protectedProcedure.mutation(async ({ ctx }) => {
     const orgId = ctx.user.organizationId;
     if (!orgId) return { ok: false };
+    if (!hasLiveChannel()) return { ok: false, motivo: "sem_canal" as const };
     await engine.collectAllLive(7);
     await engine.reallocateAll();
     return { ok: true };

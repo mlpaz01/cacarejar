@@ -10,79 +10,7 @@ import { serveStatic, setupVite } from "./vite";
 import { ENV } from "./env";
 import fs from "fs";
 import path from "path";
-import {
-  getDb,
-  getIntegrations,
-  createDispatchLog,
-  updateDispatchLog,
-} from "../db";
-import { campaigns } from "../../drizzle/schema";
-import { eq } from "drizzle-orm";
 import cron from "node-cron";
-
-// ─── Dispatch: processa campanhas ativas a cada 30 min ────────────────────────
-
-export async function runScheduledDispatch() {
-  const db = await getDb();
-  if (!db) return;
-
-  const activeCampaigns = await db
-    .select()
-    .from(campaigns)
-    .where(eq(campaigns.status, "ativa"));
-
-  for (const campaign of activeCampaigns) {
-    const integrations = await getIntegrations(campaign.organizationId);
-    const connectedChannels = integrations
-      .filter(i => i.status === "conectado")
-      .map(i => i.channel);
-
-    const campaignChannels = (campaign.channels as string[]) ?? [];
-    const channelsToDispatch = campaignChannels.filter(ch =>
-      connectedChannels.includes(ch as any)
-    );
-
-    if (channelsToDispatch.length === 0) continue;
-
-    for (const channel of channelsToDispatch) {
-      const logResult = await createDispatchLog({
-        organizationId: campaign.organizationId,
-        campaignId: campaign.id,
-        channel,
-        scheduledAt: new Date(),
-        status: "agendado",
-        payload: { triggeredBy: "node-cron", campaignName: campaign.name },
-      });
-
-      const logId = (logResult as any).insertId as number;
-
-      try {
-        const integration = integrations.find(i => i.channel === channel);
-        if (!integration?.accessToken) {
-          await updateDispatchLog(logId, {
-            status: "falhou",
-            executedAt: new Date(),
-            errorMessage: `Token de acesso não configurado para ${channel}`,
-          });
-          continue;
-        }
-
-        // Placeholder: substituir pela chamada real à API do canal
-        await updateDispatchLog(logId, {
-          status: "enviado",
-          executedAt: new Date(),
-          externalId: `ext-${Date.now()}-${channel}`,
-        });
-      } catch (err: any) {
-        await updateDispatchLog(logId, {
-          status: "falhou",
-          executedAt: new Date(),
-          errorMessage: err?.message ?? "Erro desconhecido",
-        });
-      }
-    }
-  }
-}
 
 export const UPLOADS_DIR = path.join(process.cwd(), "uploads");
 
@@ -233,16 +161,6 @@ async function startServer() {
     serveStatic(app);
   }
 
-  // Cron: disparo automático de campanhas ativas a cada 30 min
-  cron.schedule("*/30 * * * *", async () => {
-    console.log("[Cron] Running scheduled dispatch...");
-    try {
-      await runScheduledDispatch();
-    } catch (err) {
-      console.error("[Cron] Dispatch error:", err);
-    }
-  });
-
   // Cron: revisão semi-automática (processa aprovações pendentes) a cada 2 min
   cron.schedule("*/2 * * * *", async () => {
     try {
@@ -253,7 +171,7 @@ async function startServer() {
     }
   });
 
-  // Cron: motor — publica aprovados, coleta métricas e redistribui (ovos de ouro)
+  // Cron: motor — só age quando houver canal com integração real (ver server/channels)
   cron.schedule("*/5 * * * *", async () => {
     try {
       const engine = await import("../services/engine");

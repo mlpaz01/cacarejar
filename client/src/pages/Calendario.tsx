@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/AppLayout";
+import { OriginNote, resultOriginText } from "@/components/ResultOrigin";
 import { trpc } from "@/lib/trpc";
 import { addDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -509,6 +510,7 @@ export default function Calendario() {
                 <p className="text-[10px] font-black text-[#61708a] uppercase">
                   Resultado
                 </p>
+                <OriginNote text={resultOriginText(item.resultado)} />
                 <input
                   value={
                     resultDrafts[item.index]?.publicadoUrl ??

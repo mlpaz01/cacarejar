@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lte, notLike, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -474,7 +474,11 @@ export async function getDispatchLogs(campaignId?: number, channel?: string) {
 export async function getDispatchLogsByOrg(orgId: number, campaignId?: number, channel?: string) {
   const db = await getDb();
   if (!db) return [];
-  const conditions = [eq(dispatchLogs.organizationId, orgId)];
+  // "ext-..." era gravado por uma rotina que marcava "enviado" sem chamar canal nenhum.
+  const conditions = [
+    eq(dispatchLogs.organizationId, orgId),
+    or(isNull(dispatchLogs.externalId), notLike(dispatchLogs.externalId, "ext-%"))!,
+  ];
   if (campaignId !== undefined) conditions.push(eq(dispatchLogs.campaignId, campaignId));
   if (channel) conditions.push(eq(dispatchLogs.channel, channel));
   return db

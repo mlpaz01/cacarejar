@@ -117,3 +117,6 @@ client/public/__manus__/version.json
 # Local logo previews / scratch exports
 preview-*.png
 tmp-logo*.png
+
+# Copias geradas pela limpeza de dados simulados
+copia-simulados-*.json

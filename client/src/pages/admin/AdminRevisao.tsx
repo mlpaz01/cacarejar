@@ -47,7 +47,7 @@ export default function AdminRevisao() {
 
       <main className="max-w-5xl mx-auto px-8 py-8">
         <h1 className="text-xl font-black text-[#070b17] mb-1">Fila de revisão</h1>
-        <p className="text-sm text-[#61708a] mb-6">Os agentes avaliaram; só exceções (flag/fail) precisam de decisão humana.</p>
+        <p className="text-sm text-[#61708a] mb-6">A conferência de termos já rodou; só exceções (flag/fail) precisam de decisão humana.</p>
 
         {queue.isLoading ? (
           <p className="text-sm text-[#61708a]">Carregando…</p>
@@ -66,7 +66,7 @@ export default function AdminRevisao() {
                     <p className="text-xs text-[#61708a]">{ap.orgName} · modo {ap.reviewMode} · status {ap.reviewStatus}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {["conformidade", "marca", "performance"].map(r => {
+                    {["conformidade"].map(r => {
                       const c = checkOf(ap.checks, r);
                       const v = c ? VERDICT[c.verdict] : null;
                       return (

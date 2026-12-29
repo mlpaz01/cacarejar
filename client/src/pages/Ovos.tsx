@@ -18,8 +18,9 @@ export default function Ovos() {
   const utils = trpc.useUtils();
   const dash = trpc.ovos.dashboard.useQuery();
   const refresh = trpc.ovos.refresh.useMutation({
-    onSuccess: () => {
-      toast.success("Metricas atualizadas e verba redistribuida.");
+    onSuccess: (res) => {
+      if (res.ok) toast.success("Metricas atualizadas.");
+      else toast.info("Nenhuma conta de anuncio conectada. Registre os resultados na etapa Publicacao.");
       utils.ovos.dashboard.invalidate();
     },
     onError: () => toast.error("Erro ao atualizar resultados"),
@@ -66,7 +67,7 @@ export default function Ovos() {
         <div className="bg-white rounded-2xl border border-[#e6ebf3] p-10 text-center shadow-sm">
           <Egg className="w-10 h-10 text-[#c7cdd8] mx-auto mb-3" />
           <p className="text-sm font-black text-[#070b17]">Nenhuma campanha com resultado ainda</p>
-          <p className="text-xs text-[#61708a] mt-1">Aprove conteudos, publique campanhas e registre metricas para revelar os vencedores.</p>
+          <p className="text-xs text-[#61708a] mt-1">Os vencedores de anuncio aparecem aqui quando houver uma conta de anuncio conectada. Os resultados que voce registra ficam em Resultados.</p>
         </div>
       ) : (
         <>

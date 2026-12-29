@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/AppLayout";
+import { OriginNote, resultOriginText } from "@/components/ResultOrigin";
 import { JourneyNextAction } from "@/components/JourneyNextAction";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ChannelBadge } from "@/components/ui/ChannelBadge";
@@ -453,6 +454,10 @@ export default function Campanhas() {
               value={String(bestOrganic.resultado?.vendas ?? 0)}
             />
           </div>
+          <OriginNote
+            className="mt-3"
+            text={resultOriginText(bestOrganic.resultado)}
+          />
         </section>
       )}
 
