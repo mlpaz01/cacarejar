@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Preços — Cacarejar</title>
+  <title>Preços | Cacarejar</title>
+  <meta name="description" content="Diagnóstico grátis e créditos avulsos via PIX, a partir de R$ 59. Veja quanto custa cada função do Cacarejar.">
+  <meta property="og:title" content="Preços | Cacarejar">
+  <meta property="og:description" content="Diagnóstico grátis e créditos avulsos via PIX, a partir de R$ 59. Veja quanto custa cada função do Cacarejar.">
+  <meta property="og:image" content="https://cacarejar.com.br/assets/logo-dark.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cacarejar.com.br/precos">
   <meta name="theme-color" content="#071b44">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -14,645 +20,106 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/landing.css">
-  <style>
-    /* ── Reset de seção ── */
-    .precos-hero { padding: 48px 0 40px; border-bottom: 1px solid var(--line); }
-    .precos-hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 520px;
-      gap: 40px;
-      align-items: center;
-    }
-    .precos-hero h1 { margin: 0 0 12px; font-size: clamp(36px,4vw,52px); line-height:1.08; font-weight:900; color:var(--navy); }
-    .precos-hero h1 span { color:var(--red); }
-    .precos-hero p { margin:0 0 20px; font-size:15px; line-height:1.7; color:#263754; max-width:480px; }
-    .trust-badges { display:flex; gap:28px; font-size:12px; font-weight:800; color:#20304b; }
-    .trust-badges span::before { content:"✓ "; color:var(--red); }
-
-    /* Hero art side */
-    .hero-art-col { display:flex; gap:16px; align-items:flex-start; }
-    .hero-img { width:240px; flex-shrink:0; }
-    .hero-img img { width:100%; border-radius:12px; }
-    .hero-bullets { display:flex; flex-direction:column; gap:12px; flex:1; }
-    .hero-bullet {
-      display:flex; align-items:flex-start; gap:12px;
-      background:#fff; border:1px solid var(--line); border-radius:8px;
-      padding:12px 14px; font-size:13px; font-weight:700; color:var(--navy);
-      box-shadow:0 2px 8px rgba(7,27,68,.05);
-    }
-    .hero-bullet-icon {
-      width:32px; height:32px; border-radius:8px; background:#fff1ef;
-      display:flex; align-items:center; justify-content:center; flex-shrink:0;
-      font-size:16px;
-    }
-
-    /* Toggle */
-    .toggle-wrap { display:flex; align-items:center; justify-content:center; gap:16px; padding:32px 0 28px; }
-    .toggle-label { font-size:14px; font-weight:800; color:#22304b; }
-    .toggle-label.active { color:var(--navy); }
-    .toggle-switch {
-      position:relative; width:48px; height:26px;
-      background:var(--red); border-radius:99px; cursor:pointer; flex-shrink:0;
-    }
-    .toggle-switch::after {
-      content:""; position:absolute; top:3px; right:3px;
-      width:20px; height:20px; border-radius:50%; background:#fff;
-      transition:.2s;
-    }
-    .toggle-switch.monthly::after { right:auto; left:3px; }
-    .badge-save {
-      background:#fff3e0; color:#b85c00; font-size:11px; font-weight:900;
-      padding:4px 10px; border-radius:99px; border:1px solid #ffd8a0;
-    }
-
-    /* Plans grid */
-    .plans-grid {
-      display:grid;
-      grid-template-columns: repeat(5,1fr);
-      gap:16px;
-      padding-bottom:48px;
-    }
-    .plan-card {
-      background:#fff; border:1px solid var(--line);
-      border-radius:12px; padding:24px 20px;
-      display:flex; flex-direction:column;
-      box-shadow:0 2px 12px rgba(7,27,68,.05);
-      position:relative;
-    }
-    .plan-card.featured {
-      border-color:var(--red); border-width:2px;
-      box-shadow:0 8px 32px rgba(255,50,23,.12);
-    }
-    .plan-badge {
-      position:absolute; top:-14px; left:50%; transform:translateX(-50%);
-      background:var(--red); color:#fff; font-size:11px; font-weight:900;
-      padding:5px 14px; border-radius:99px; white-space:nowrap;
-    }
-    .plan-name { font-size:15px; font-weight:900; color:var(--navy); margin:0 0 4px; }
-    .plan-desc { font-size:11px; color:var(--muted); line-height:1.5; margin:0 0 16px; font-weight:600; min-height:40px; }
-    .plan-price { margin:0 0 4px; }
-    .plan-price b { font-size:34px; font-weight:900; color:var(--navy); }
-    .plan-price span { font-size:14px; color:var(--muted); font-weight:700; }
-    .plan-installment { font-size:11px; color:var(--muted); font-weight:600; margin:0 0 20px; }
-    .plan-cta {
-      display:block; text-align:center; padding:13px;
-      border-radius:8px; font-size:13px; font-weight:900;
-      border:1.5px solid var(--line); color:var(--navy);
-      background:#fff; margin-bottom:20px; cursor:pointer;
-      text-decoration:none;
-      transition:all .15s;
-    }
-    .plan-cta:hover { border-color:var(--navy); }
-    .plan-cta.red {
-      background:linear-gradient(180deg,#ff421f,#f0200d);
-      color:#fff; border-color:transparent;
-      box-shadow:0 6px 18px rgba(255,49,22,.25);
-    }
-    .plan-cta.red:hover { opacity:.92; }
-    .plan-features { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
-    .plan-features li { font-size:12px; font-weight:700; color:#263754; display:flex; align-items:flex-start; gap:8px; }
-    .plan-features li::before { content:"✓"; color:var(--red); font-weight:900; flex-shrink:0; }
-    .plan-sep { border:none; border-top:1px solid var(--line); margin:16px 0; }
-
-    /* Compare table */
-    .compare-section { padding:48px 0; border-top:1px solid var(--line); }
-    .compare-section h2 { font-size:clamp(22px,2.2vw,28px); font-weight:900; color:var(--navy); margin:0 0 24px; }
-    .compare-table { width:100%; border-collapse:collapse; }
-    .compare-table th, .compare-table td {
-      padding:12px 16px; text-align:center; border-bottom:1px solid var(--line);
-      font-size:13px;
-    }
-    .compare-table th { font-weight:900; color:var(--navy); background:#f7f9fc; }
-    .compare-table th:first-child, .compare-table td:first-child {
-      text-align:left; font-weight:700; color:#22304b;
-    }
-    .compare-table .col-featured { color:var(--red); font-weight:900; }
-    .compare-table .col-featured-bg { background:#fff8f7; }
-    .compare-table td { color:#263754; font-weight:600; }
-    .compare-table .check { color:var(--red); font-size:16px; font-weight:900; }
-    .compare-table .dash { color:#ccc; }
-    .compare-table .icon-cell { display:flex; align-items:center; gap:8px; }
-    .row-icon { font-size:14px; }
-
-    /* FAQ */
-    .faq-section { padding:48px 0; border-top:1px solid var(--line); }
-    .faq-section h2 { font-size:clamp(22px,2.2vw,28px); font-weight:900; color:var(--navy); margin:0 0 24px; }
-    .faq-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 32px; }
-    .faq-item { border-bottom:1px solid var(--line); }
-    .faq-q {
-      display:flex; justify-content:space-between; align-items:center;
-      padding:16px 0; font-size:14px; font-weight:800; color:var(--navy);
-      cursor:pointer; gap:12px;
-    }
-    .faq-q span { font-size:18px; color:var(--muted); flex-shrink:0; }
-    .faq-a { display:none; padding:0 0 16px; font-size:13px; color:#263754; line-height:1.7; font-weight:600; }
-    .faq-item.open .faq-a { display:block; }
-    .faq-item.open .faq-q span { transform:rotate(45deg); }
-
-    /* CTA final */
-    .final-cta-precos {
-      margin:8px 0 0;
-      border:1px solid #f2d3bd; border-radius:12px;
-      background:#fffdfb;
-      display:grid;
-      grid-template-columns:220px 1fr auto;
-      align-items:center;
-      gap:20px 32px;
-      padding:0 48px 0 0;
-      overflow:hidden;
-    }
-    .final-cta-precos img { width:200px; align-self:flex-end; margin-bottom:-8px; }
-    .final-cta-precos h2 { font-size:clamp(22px,2.5vw,30px); font-weight:900; color:var(--navy); margin:0 0 6px; }
-    .final-cta-precos h2 span { color:var(--red); }
-    .final-cta-precos p { font-size:14px; color:#263754; margin:0; }
-    .final-cta-precos-actions { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
-    .link-specialist { font-size:13px; font-weight:800; color:var(--navy); text-decoration:none; display:flex; align-items:center; gap:6px; }
-    .link-specialist:hover { color:var(--red); }
-
-    /* Footer top bar */
-    .footer-trust {
-      border-top:1px solid var(--line); margin-top:24px;
-      display:flex; justify-content:space-around; flex-wrap:wrap;
-      gap:12px; padding:16px 0 8px;
-      font-size:12px; font-weight:800; color:#253853;
-    }
-
-    @media (max-width:1100px) {
-      .plans-grid { grid-template-columns:repeat(3,1fr); }
-      .precos-hero-grid { grid-template-columns:1fr; }
-      .hero-art-col { justify-content:center; }
-      .faq-grid { grid-template-columns:1fr; }
-      .final-cta-precos { grid-template-columns:160px 1fr; padding:0 32px 0 0; }
-    }
-    @media (max-width:700px) {
-      .plans-grid { grid-template-columns:1fr; }
-      .compare-table { font-size:11px; }
-      .final-cta-precos { grid-template-columns:1fr; padding:24px; text-align:center; }
-      .final-cta-precos img { width:140px; margin:0 auto; }
-      .final-cta-precos-actions { align-items:center; }
-    }
-  </style>
 </head>
 <body>
-<main class="page">
-
-  <!-- ── NAV ── -->
+<div class="page">
   <header class="topbar">
-    <a class="brand" href="/" aria-label="Cacarejar">
-      <img src="/assets/logo.png" alt="Cacarejar">
-    </a>
-    <nav class="nav">
-      <a href="/">Início</a>
-      <a href="/precos" class="active">Preços</a>
-      <a href="/empresa">Empresa</a>
-    </nav>
+    <a class="brand" href="/" aria-label="Cacarejar, página inicial"><img src="/assets/logo.png" alt="Cacarejar"></a>
+    <nav class="nav" aria-label="Navegação principal"><a href="/">Início</a><a href="/precos" class="active" aria-current="page">Preços</a><a href="/ferramentas">Ferramentas</a><a href="/empresa">Empresa</a></nav>
     <div class="header-actions">
       <a class="login" href="/login">Entrar</a>
-      <a class="button primary small" href="/register">Diagnóstico grátis + 30 CC</a>
+      <a class="button primary small" href="/register">Começar grátis</a>
     </div>
   </header>
 
-  <!-- ── HERO ── -->
-  <section class="precos-hero">
-    <div class="precos-hero-grid">
-      <div>
-        <h1>Créditos para fazer seu marketing<br><span>cacarejar com clareza.</span></h1>
-        <p>Crie sua conta grátis, rode o diagnóstico e ganhe 30 CC de boas-vindas para testar Radar, Estúdio, vídeos, criativos e publicação assistida.</p>
-        <div class="trust-badges">
-          <span>Diagnóstico grátis</span>
-          <span>30 CC de boas-vindas</span>
-          <span>PIX instantâneo</span>
-          <span>Créditos não expiram</span>
-        </div>
-        <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
-          <a class="button primary small" href="/register">Fazer diagnóstico grátis + 30 CC</a>
-          <a class="button whatsapp small" href="https://wa.me/5521968960994?text=Oi%2C+quero+conhecer+os+planos+do+Cacarejar" target="_blank" rel="noopener">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            Falar no WhatsApp
-          </a>
-        </div>
+  <main>
+    <section class="page-head">
+      <h1>Comece grátis. <strong>Compre créditos quando precisar.</strong></h1>
+      <p class="lead">O diagnóstico não custa nada e a conta vem com 30 créditos. Todos os pacotes liberam as mesmas funções.</p>
+      <div class="packs">
+        <article class="pack">
+          <h3>Bóton</h3>
+          <div class="price">R$ 59</div>
+          <p>500 créditos, o mesmo que até 33 criativos</p>
+          <a class="button secondary" href="/register?plano=boton" aria-label="Comprar o pacote Bóton">Comprar</a>
+        </article>
+        <article class="pack">
+          <h3>Ninhada</h3>
+          <div class="price">R$ 149</div>
+          <p>1.500 créditos, o mesmo que até 100 criativos</p>
+          <a class="button secondary" href="/register?plano=ninhada" aria-label="Comprar o pacote Ninhada">Comprar</a>
+        </article>
+        <article class="pack">
+          <h3>Galinheiro</h3>
+          <div class="price">R$ 449</div>
+          <p>5.000 créditos, o mesmo que até 333 criativos</p>
+          <a class="button secondary" href="/register?plano=galinheiro" aria-label="Comprar o pacote Galinheiro">Comprar</a>
+        </article>
+        <article class="pack">
+          <h3>Granja</h3>
+          <div class="price">R$ 1.499</div>
+          <p>20.000 créditos, o mesmo que até 1.333 criativos</p>
+          <a class="button secondary" href="/register?plano=granja" aria-label="Comprar o pacote Granja">Comprar</a>
+        </article>
       </div>
-      <div class="hero-art-col">
-        <div class="hero-img">
-          <img src="/assets/hero-visual.png" alt="Cacarejar">
-        </div>
-        <div class="hero-bullets">
-          <div class="hero-bullet">
-            <div class="hero-bullet-icon">🤖</div>
-            <span>Agentes exclusivos trabalhando para você</span>
-          </div>
-          <div class="hero-bullet">
-            <div class="hero-bullet-icon">⚡</div>
-            <span>Estúdio para editar antes de publicar</span>
-          </div>
-          <div class="hero-bullet">
-            <div class="hero-bullet-icon">📊</div>
-            <span>Publicação assistida com registro de resultado</span>
-          </div>
-          <div class="hero-bullet">
-            <div class="hero-bullet-icon">🎯</div>
-            <span>Relatórios claros com foco em resultado</span>
-          </div>
-        </div>
+      <p class="fine">Pagamento via PIX. Precisa de um volume maior? <a class="text-link" href="https://wa.me/5521968960994?text=Quero+um+volume+maior+de+créditos+do+Cacarejar" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a></p>
+    </section>
+
+    <section class="section">
+      <h2>Quanto custa cada função</h2>
+      <div class="table-wrap">
+        <table class="cost">
+          <thead><tr><th scope="col">Função</th><th scope="col">Custo</th><th scope="col">Bom saber</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Diagnóstico e plano de 7 dias</th><td>Grátis</td><td>Até 3 atualizações do mesmo Instagram a cada 24 horas.</td></tr>
+            <tr><th scope="row">Recalcular o plano com seus resultados</th><td>Grátis</td><td>Usa o que você registrou e o que marcou no Radar.</td></tr>
+            <tr><th scope="row">Pesquisa do Radar</th><td>20 créditos</td><td>A primeira começa sozinha quando você abre o diagnóstico.</td></tr>
+            <tr><th scope="row">Refinar o Radar</th><td>3 grátis, depois 10 créditos</td><td>Refaz a busca a partir do que você curtiu.</td></tr>
+            <tr><th scope="row">Espião de anúncios</th><td>1ª busca grátis, depois 25 créditos</td><td>Se não encontrar anúncios, os créditos voltam.</td></tr>
+            <tr><th scope="row">Buscas do Google</th><td>30 créditos</td><td>Termos, perguntas e ideias de conteúdo.</td></tr>
+            <tr><th scope="row">Criativo com imagem</th><td>15 créditos</td><td>Cada imagem nova ou refeita. Editar o texto é grátis.</td></tr>
+            <tr><th scope="row">Roteiro de vídeo</th><td>Grátis</td><td>Montado a partir do seu plano de 7 dias.</td></tr>
+          </tbody>
+        </table>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ── CRÉDITOS BADGE ── -->
-  <div style="display:flex;align-items:center;justify-content:center;gap:16px;padding:28px 0 20px;flex-wrap:wrap;">
-    <span style="background:#f0f4ff;border:1px solid #c7d8ff;border-radius:99px;padding:7px 18px;font-size:12px;font-weight:800;color:#011643;">💳 Créditos avulsos — pague só o que usar</span>
-    <span style="background:#fff8f7;border:1px solid #ffd0c8;border-radius:99px;padding:7px 18px;font-size:12px;font-weight:800;color:#c0200d;">🐓 Comece com diagnóstico grátis + 30 CC</span>
-    <span style="background:#f0fff5;border:1px solid #a8e6c0;border-radius:99px;padding:7px 18px;font-size:12px;font-weight:800;color:#0a5c2e;">⚡ PIX instantâneo via Asaas</span>
-    <span style="background:#fff8f7;border:1px solid #ffd0c8;border-radius:99px;padding:7px 18px;font-size:12px;font-weight:800;color:#c0200d;">🐓 Créditos não expiram</span>
-  </div>
-
-  <!-- ── PLANS ── -->
-  <div class="plans-grid">
-
-    <!-- Bóton -->
-    <div class="plan-card">
-      <p class="plan-name">Bóton</p>
-      <p class="plan-desc">Para começar e validar sua estratégia de marketing.</p>
-      <div class="plan-price"><b>R$&nbsp;59</b></div>
-      <p class="plan-installment">500 créditos dos Agentes (CC)</p>
-      <a class="plan-cta" href="/register?plano=boton">Comprar agora</a>
-      <ul class="plan-features">
-        <li>~33 criativos gerados com Agentes</li>
-        <li>Diagnóstico completo de marketing</li>
-        <li>Espião de anúncios dos concorrentes</li>
-        <li>Radar de mercado</li>
-        <li>Palavras-chave do Google</li>
-        <li>Suporte por e-mail</li>
-      </ul>
-    </div>
-
-    <!-- Ninhada -->
-    <div class="plan-card">
-      <p class="plan-name">Ninhada</p>
-      <p class="plan-desc">Para negócios que já têm ritmo e querem acelerar.</p>
-      <div class="plan-price"><b>R$&nbsp;149</b></div>
-      <p class="plan-installment">1.500 créditos dos Agentes (CC)</p>
-      <a class="plan-cta" href="/register?plano=ninhada">Comprar agora</a>
-      <ul class="plan-features">
-        <li>~100 criativos gerados com Agentes</li>
-        <li>Tudo do Bóton</li>
-        <li>Linha do tempo multicanal</li>
-        <li>Análise de Google Search</li>
-        <li>Visão 360° por canal</li>
-        <li>Suporte prioritário</li>
-      </ul>
-    </div>
-
-    <!-- Galinheiro (featured) -->
-    <div class="plan-card featured">
-      <div class="plan-badge">Mais recomendado</div>
-      <p class="plan-name" style="color:var(--red)">Galinheiro</p>
-      <p class="plan-desc">Para empresas com alta demanda de conteúdo e anúncios.</p>
-      <div class="plan-price"><b>R$&nbsp;449</b></div>
-      <p class="plan-installment">5.000 créditos dos Agentes (CC)</p>
-      <a class="plan-cta red" href="/register?plano=galinheiro">Comprar agora</a>
-      <ul class="plan-features">
-        <li>~330 criativos gerados com Agentes</li>
-        <li>Tudo da Ninhada</li>
-        <li>Múltiplos diagnósticos simultâneos</li>
-        <li>Estúdio de criativos completo</li>
-        <li>Suporte prioritário via chat</li>
-      </ul>
-    </div>
-
-    <!-- Granja -->
-    <div class="plan-card">
-      <p class="plan-name">Granja</p>
-      <p class="plan-desc">Para agências e grandes volumes de produção criativa.</p>
-      <div class="plan-price"><b>R$&nbsp;1.499</b></div>
-      <p class="plan-installment">20.000 créditos dos Agentes (CC)</p>
-      <a class="plan-cta" href="/register?plano=granja">Comprar agora</a>
-      <ul class="plan-features">
-        <li>~1.300 criativos gerados com Agentes</li>
-        <li>Tudo do Galinheiro</li>
-        <li>Ideal para agências</li>
-        <li>Melhor custo por crédito</li>
-        <li>Suporte dedicado via WhatsApp</li>
-      </ul>
-    </div>
-
-    <!-- Enterprise -->
-    <div class="plan-card">
-      <p class="plan-name">Enterprise</p>
-      <p class="plan-desc">Para grandes empresas com demandas personalizadas.</p>
-      <div class="plan-price"><b style="font-size:24px">Sob consulta</b></div>
-      <p class="plan-installment">Volume customizado</p>
-      <a class="plan-cta" href="https://wa.me/5521968960994?text=Quero+conhecer+o+plano+Enterprise+do+Cacarejar" target="_blank" rel="noopener">Falar no WhatsApp</a>
-      <ul class="plan-features">
-        <li>Volume de créditos personalizado</li>
-        <li>Integração dedicada</li>
-        <li>Onboarding exclusivo</li>
-        <li>SLA e suporte dedicado</li>
-        <li>Treinamentos para o time</li>
-      </ul>
-    </div>
-
-  </div>
-
-  <section class="product-proof" aria-labelledby="precos-produto-em-acao">
-    <div class="product-proof-head">
-      <div>
-        <p class="product-proof-kicker">Antes de comprar creditos</p>
-        <h2 id="precos-produto-em-acao">Veja onde os creditos viram trabalho de verdade.</h2>
+    <section class="section">
+      <h2>Perguntas frequentes</h2>
+      <div class="faq">
+        <details><summary>O que dá para fazer com os 30 créditos de boas-vindas?</summary><p>Eles cobrem a primeira pesquisa do Radar, que custa 20 créditos e começa quando você abre o diagnóstico. Sobram 10. Para gerar imagens no Estúdio, a partir de 15 créditos cada, é preciso comprar um pacote.</p></details>
+        <details><summary>Os créditos expiram?</summary><p>Não. Eles ficam na sua carteira até você usar.</p></details>
+        <details><summary>Existe limite de uso por dia?</summary><p>Pode haver uma cota diária de consumo. Ela aparece na sua carteira de créditos, junto com o que você já usou no dia.</p></details>
+        <details><summary>E se a geração falhar?</summary><p>Os créditos reservados voltam para a sua carteira.</p></details>
+        <details><summary>Como funciona o pagamento?</summary><p>Você paga por PIX e os créditos entram depois da confirmação. Não há renovação automática.</p></details>
       </div>
-      <p class="product-proof-lead">Cada pacote alimenta a mesma jornada: diagnosticar o perfil, validar mercado, criar no Estudio, aprovar, publicar manualmente e medir o que funcionou.</p>
-    </div>
-    <div class="product-proof-stage">
-      <article class="journey-panel">
-        <div class="journey-toolbar">
-          <b>Uso recomendado dos creditos</b>
-          <span>fluxo real</span>
-        </div>
-        <div class="journey-rail">
-          <div class="journey-pill done"><strong>Diagnostico</strong><span>Base estrategica do perfil.</span></div>
-          <div class="journey-pill done"><strong>Radar</strong><span>Referencias validadas.</span></div>
-          <div class="journey-pill active"><strong>Estudio</strong><span>Criacao com edicao humana.</span></div>
-          <div class="journey-pill"><strong>Resultado</strong><span>Aprendizado semanal.</span></div>
-        </div>
-        <div class="weekly-preview">
-          <div class="weekly-card">
-            <em>Credito bem usado</em>
-            <b>Menos chute, mais sequencia.</b>
-            <p>Os Agentes ajudam a transformar uma tese do diagnostico em posts, videos e pacotes prontos para revisar.</p>
-          </div>
-          <div class="weekly-card">
-            <em>Sem assinatura obrigatoria</em>
-            <b>Voce compra quando precisar.</b>
-            <p>Comece gratis, teste com 30 CC e recarregue via PIX somente quando quiser acelerar.</p>
-          </div>
-        </div>
-      </article>
-      <article class="output-panel">
-        <div class="output-image" aria-hidden="true"></div>
-        <div class="output-copy">
-          <strong>O valor esta na jornada, nao em uma imagem solta.</strong>
-          <span>Diagnostico, contexto e toque humano antes de publicar.</span>
-          <p>Essa estrutura e o que diferencia o Cacarejar de geradores genericos: o conteudo nasce do perfil ativo, passa por validacao e volta como aprendizado para a semana seguinte.</p>
-          <div class="proof-actions">
-            <a class="button primary small" href="/register">Comecar gratis</a>
-            <a class="button secondary small" href="/ferramentas">Testar ferramentas</a>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
+    </section>
 
-  <section class="testimonials" id="depoimentos-precos" aria-live="polite">
-    <div class="testimonials-head">
-      <div>
-        <p class="testimonials-eyebrow">Prova social</p>
-        <h2>Quem usa o Cacarejar para sair da ideia e executar.</h2>
+    <section class="closing">
+      <h2>Comece pelo diagnóstico.</h2>
+      <p>É grátis e não pede cartão. Em poucos minutos você tem um plano de 7 dias para o seu perfil.</p>
+      <div class="actions">
+        <a class="button primary" href="/register">Fazer meu diagnóstico grátis</a>
+        <a class="button secondary" href="https://wa.me/5521968960994?text=Oi%2C+quero+conhecer+o+Cacarejar" target="_blank" rel="noopener">Falar no WhatsApp</a>
       </div>
-      <p class="testimonials-note">Depoimentos publicados no admin aparecem aqui com nome, nicho e evidência quando existir.</p>
-    </div>
-    <div class="testimonial-grid" data-testimonials-grid></div>
-  </section>
+    </section>
+  </main>
 
-  <!-- ── COMPARE TABLE ── -->
-  <section class="compare-section">
-    <h2>Compare os pacotes de créditos</h2>
-    <table class="compare-table">
-      <thead>
-        <tr>
-          <th style="text-align:left">Recursos</th>
-          <th>Bóton</th>
-          <th>Ninhada</th>
-          <th class="col-featured">Galinheiro</th>
-          <th>Granja</th>
-          <th>Enterprise</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><span class="icon-cell"><span class="row-icon">💳</span> Créditos dos Agentes (CC)</span></td>
-          <td>500 CC</td><td>1.500 CC</td>
-          <td class="col-featured-bg col-featured">5.000 CC</td>
-          <td>20.000 CC</td><td>Custom</td>
-        </tr>
-        <tr>
-          <td><span class="icon-cell"><span class="row-icon">🎨</span> Criativos com Agentes</span></td>
-          <td>~33</td><td>~100</td>
-          <td class="col-featured-bg col-featured">~330</td>
-          <td>~1.300</td><td>Custom</td>
-        </tr>
-        <tr>
-          <td><span class="icon-cell"><span class="row-icon">🔍</span> Diagnóstico de marketing</span></td>
-          <td class="check">✓</td><td class="check">✓</td>
-          <td class="col-featured-bg check">✓</td>
-          <td class="check">✓</td><td class="check">✓</td>
-        </tr>
-        <tr>
-          <td><span class="icon-cell"><span class="row-icon">🕵️</span> Espião de anúncios</span></td>
-          <td class="check">✓</td><td class="check">✓</td>
-          <td class="col-featured-bg check">✓</td>
-          <td class="check">✓</td><td class="check">✓</td>
-        </tr>
-        <tr>
-          <td><span class="icon-cell"><span class="row-icon">📡</span> Radar de mercado</span></td>
-          <td class="check">✓</td><td class="check">✓</td>
-          <td class="col-featured-bg check">✓</td>
-          <td class="check">✓</td><td class="check">✓</td>
-        </tr>
-        <tr>
-          <td><span class="icon-cell"><span class="row-icon">🔎</span> Palavras-chave do Google</span></td>
-          <td class="check">✓</td><td class="check">✓</td>
-          <td class="col-featured-bg check">✓</td>
-          <td class="check">✓</td><td class="check">✓</td>
-        </tr>
-        <tr>
-          <td><span class="icon-cell"><span class="row-icon">💬</span> Suporte</span></td>
-          <td>E-mail</td><td>Prioritário</td>
-          <td class="col-featured-bg col-featured">Chat e e-mail</td>
-          <td>WhatsApp dedicado</td><td>Dedicado</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="compare-section">
-    <h2>Quanto cada operação consome?</h2>
-    <table class="compare-table">
-      <thead>
-        <tr>
-          <th style="text-align:left">Operação</th>
-          <th>Custo aproximado</th>
-          <th>Quando usar</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Diagnóstico completo</td>
-          <td>30 CC</td>
-          <td>Para montar ou atualizar a estratégia do perfil ativo.</td>
-        </tr>
-        <tr>
-          <td>Radar de mercado</td>
-          <td>10 CC por refinamento após a cota grátis</td>
-          <td>Para validar referências, concorrentes e sinais antes da criação.</td>
-        </tr>
-        <tr>
-          <td>Espião de anúncios</td>
-          <td>25 CC</td>
-          <td>Para pesquisar anúncios e ideias de concorrentes.</td>
-        </tr>
-        <tr>
-          <td>Criativo no Estúdio</td>
-          <td>15 a 30 CC</td>
-          <td>Para gerar texto, imagem, variação ou pacote visual editável.</td>
-        </tr>
-        <tr>
-          <td>Recalibração/check-in</td>
-          <td>20 CC</td>
-          <td>Para transformar resultados publicados em próximo plano.</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- ── FAQ ── -->
-  <section class="faq-section">
-    <h2>Perguntas frequentes</h2>
-    <div class="faq-grid">
-      <div>
-        <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
-            O que são créditos dos Agentes (CC)? <span>+</span>
-          </div>
-          <div class="faq-a">Créditos (CC) são a moeda do Cacarejar. Cada operação — gerar um criativo, rodar um diagnóstico, escanear anúncios — consome uma quantidade de CC. Você compra créditos avulsos e usa no seu ritmo.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
-            Os créditos expiram? <span>+</span>
-          </div>
-          <div class="faq-a">Não! Seus créditos ficam na carteira até você usar. Não há prazo de validade nem renovação automática — você compra quando quiser e usa quando precisar.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
-            Como funciona o pagamento? <span>+</span>
-          </div>
-          <div class="faq-a">O pagamento é feito via PIX instantâneo. Após a confirmação do pagamento, os créditos entram automaticamente na sua carteira — sem espera, sem burocracia.</div>
-        </div>
-      </div>
-      <div>
-        <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
-            Posso comprar mais créditos quando acabar? <span>+</span>
-          </div>
-          <div class="faq-a">Sim! A qualquer momento pelo painel, em Carteira de Créditos. Escolha o pacote que preferir e pague via PIX. Os créditos são liberados na hora.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
-            Preciso de cartão de crédito para começar? <span>+</span>
-          </div>
-          <div class="faq-a">Não! Crie sua conta gratuitamente, rode o diagnóstico e receba 30 CC de boas-vindas para testar os Agentes. Quando quiser usar mais recursos, compre créditos via PIX.</div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q" onclick="toggleFaq(this)">
-            Meus dados estão seguros? <span>+</span>
-          </div>
-          <div class="faq-a">Adotamos controles de segurança, criptografia de segredos e boas práticas de infraestrutura. Dados podem ser tratados por provedores necessários, como hospedagem, Agentes e pagamento, conforme a Política de Privacidade.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── CTA FINAL ── -->
-  <div class="final-cta-precos">
-    <img src="/assets/footer-chicken.png" alt="">
-    <div>
-      <h2>Pronto para colocar seu marketing para <span>cacarejar?</span></h2>
-      <p>Crie sua conta, veja o diagnóstico do perfil, ganhe 30 CC de boas-vindas e compre créditos via PIX só quando quiser usar mais Agentes.</p>
-      <div style="display:flex;gap:14px;margin-top:8px;font-size:12px;font-weight:800;color:#20304b;">
-        <span>✓ Diagnóstico grátis + 30 CC</span>
-        <span>✓ Sem assinatura obrigatória</span>
-        <span>✓ Créditos avulsos via PIX</span>
-      </div>
-    </div>
-    <div class="final-cta-precos-actions">
-      <a class="button primary" href="/register" style="min-width:220px">Fazer diagnóstico grátis + 30 CC</a>
-      <a class="button whatsapp" href="https://wa.me/5521968960994?text=Quero+ajuda+para+escolher+um+plano+do+Cacarejar" target="_blank" rel="noopener" style="font-size:13px;min-width:220px;justify-content:center;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        Falar no WhatsApp
-      </a>
-    </div>
-  </div>
-
-  <!-- ── FOOTER ── -->
-  <div class="footer-trust">
-    <span>🛡 Diagnóstico completo do seu perfil em minutos</span>
-    <span>🔒 Dados protegidos com segurança de ponta</span>
-    <span>🎧 Suporte direto via WhatsApp</span>
-  </div>
-  <footer class="footer" style="border-top:1px solid var(--line);padding-top:14px;margin-top:8px;justify-content:space-between;">
-    <span style="font-size:12px;color:var(--muted)">Segurança e Conformidade</span>
-    <a href="/termos" style="font-size:12px;color:var(--muted)">Termos de Uso</a>
-    <a href="/privacidade" style="font-size:12px;color:var(--muted)">Política de Privacidade</a>
-    <span style="font-size:12px;color:var(--muted)">LGPD</span>
-    <span style="font-size:12px;color:var(--muted)">© 2025 Cacarejar. Todos os direitos reservados.</span>
+  <footer class="footer">
+    <span>© 2026 Cacarejar</span>
+    <a href="https://wa.me/5521968960994?text=Oi%2C+quero+conhecer+o+Cacarejar" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="/ferramentas">Ferramentas grátis</a>
+    <a href="/termos">Termos de Uso</a>
+    <a href="/privacidade">Privacidade</a>
   </footer>
-</main>
-
+</div>
 <script>
-  // ── FAQ toggle ──
-  function toggleFaq(el) {
-    el.parentElement.classList.toggle('open');
-  }
-
-  // ── Header flutuante ──
   (function () {
     var tb = document.querySelector('.topbar');
-    if (!tb) return;
     var onScroll = function () { tb.classList.toggle('scrolled', window.scrollY > 8); };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   })();
-
-  (function () {
-    var root = document.getElementById('depoimentos-precos');
-    if (!root) return;
-    var grid = root.querySelector('[data-testimonials-grid]');
-    var escapeHtml = function (value) {
-      return String(value || '').replace(/[&<>"']/g, function (ch) {
-        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
-      });
-    };
-    var initials = function (name) {
-      return String(name || 'Cacarejar').trim().split(/\s+/).slice(0, 2).map(function (p) { return p[0] || ''; }).join('').toUpperCase();
-    };
-    fetch('/api/depoimentos', { credentials: 'same-origin' })
-      .then(function (res) { return res.ok ? res.json() : { items: [] }; })
-      .then(function (data) {
-        var items = (data.items || []).slice(0, 3);
-        if (!items.length || !grid) return;
-        grid.innerHTML = items.map(function (item) {
-          var img = item.imageUrl ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="">' : escapeHtml(initials(item.name));
-          var meta = [item.company, item.niche].filter(Boolean).map(escapeHtml).join(' · ');
-          return '<article class="testimonial-card">' +
-            (item.resultLabel ? '<span class="testimonial-result">' + escapeHtml(item.resultLabel) + '</span>' : '') +
-            '<p class="testimonial-quote">“' + escapeHtml(item.quote) + '”</p>' +
-            '<div class="testimonial-person"><div class="testimonial-avatar">' + img + '</div><div>' +
-            '<p class="testimonial-name">' + escapeHtml(item.name) + '</p>' +
-            '<p class="testimonial-meta">' + meta + '</p>' +
-            '</div></div></article>';
-        }).join('');
-        root.classList.add('is-visible');
-      })
-      .catch(function () {});
-  })();
 </script>
-
-<!-- ── WhatsApp flutuante ── -->
-<a href="https://wa.me/5521968960994?text=Oi%2C+quero+conhecer+o+Cacarejar!"
-   target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
-   style="position:fixed;bottom:24px;right:24px;z-index:9999;width:56px;height:56px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,.45);text-decoration:none;transition:transform .15s;"
-   onmouseenter="this.style.transform='scale(1.1)'" onmouseleave="this.style.transform='scale(1)'">
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-</a>
 </body>
 </html>
-

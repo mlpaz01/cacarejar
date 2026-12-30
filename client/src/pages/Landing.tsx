@@ -4,9 +4,9 @@ import { useLocation } from "wouter";
 
 const benefits = [
   "Diagnostico gratuito do perfil ativo",
-  "30 CC de boas-vindas para testar os Agentes",
+  "30 créditos de boas-vindas para o primeiro Radar",
   "Radar de mercado antes da criacao",
-  "Estudio para editar posts, imagens e videos",
+  "Estudio para criar posts e roteiros de video",
   "Publicacao assistida com registro de resultado",
   "Creditos avulsos via PIX, sem assinatura obrigatoria",
 ];
@@ -32,14 +32,14 @@ export default function Landing() {
             onClick={() => setLocation("/register")}
             className="rounded-xl bg-[#ff3217] px-4 py-2.5 text-sm font-black text-white"
           >
-            Diagnostico gratis + 30 CC
+            Comecar gratis
           </button>
         </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-6 py-16 text-center">
         <p className="text-xs font-black uppercase tracking-widest text-[#ff3217]">
-          Agentes autonomos de marketing
+          Agentes de marketing com revisao humana
         </p>
         <h1 className="mt-4 text-5xl font-black leading-tight">
           Diagnostico, Radar e Estudio para publicar com mais clareza.
@@ -47,14 +47,14 @@ export default function Landing() {
         <p className="mx-auto mt-5 max-w-2xl text-base font-semibold text-[#61708a] leading-relaxed">
           O Cacarejar le seu perfil, organiza referencias reais e ajuda voce a
           criar conteudo editavel com toque humano antes de publicar. A conta
-          gratis inclui diagnostico e 30 CC de boas-vindas.
+          gratis inclui diagnostico e 30 creditos de boas-vindas.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={() => setLocation("/register")}
             className="rounded-xl bg-[#ff3217] px-6 py-3 text-sm font-black text-white inline-flex items-center justify-center gap-2"
           >
-            Fazer diagnostico gratis + 30 CC <ArrowRight className="w-4 h-4" />
+            Fazer diagnostico gratis <ArrowRight className="w-4 h-4" />
           </button>
           <button
             onClick={() => { window.location.href = "/precos"; }}

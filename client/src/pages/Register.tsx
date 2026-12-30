@@ -7,11 +7,11 @@ import { Loader2, Check } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 
 const BENEFITS = [
-  "Raio-X gratuito do perfil na criação da conta",
-  "30 CC de boas-vindas para testar os Agentes",
-  "Créditos avulsos via PIX — sem assinatura",
-  "Agentes autônomos para criar, analisar e otimizar",
-  "Suporte humano disponível",
+  "Diagnóstico grátis com plano de 7 dias",
+  "30 créditos de boas-vindas para o primeiro Radar",
+  "Créditos avulsos via PIX, sem assinatura obrigatória",
+  "Você revisa e aprova tudo antes de publicar",
+  "Suporte pelo WhatsApp",
 ];
 
 export default function Register() {
@@ -102,10 +102,10 @@ export default function Register() {
 
           <div className="bg-white rounded-xl border border-[#e6ebf3] p-8 shadow-sm">
             <h1 className="text-2xl font-black mb-1" style={{ color: "#070b17" }}>
-              Diagnóstico grátis + 30 CC
+              Comece pelo diagnóstico grátis
             </h1>
             <p className="text-sm mb-6" style={{ color: "#61708a" }}>
-              Crie sua conta, veja o raio-X do perfil e receba créditos para testar o Estúdio.
+              Crie sua conta e receba um plano de 7 dias para o seu perfil. Não pede cartão.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -182,7 +182,7 @@ export default function Register() {
                     Criando conta...
                   </>
                 ) : (
-                  "Fazer diagnóstico grátis + 30 CC"
+                  "Criar conta grátis"
                 )}
               </button>
             </form>
